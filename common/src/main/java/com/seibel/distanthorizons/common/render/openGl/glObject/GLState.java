@@ -130,7 +130,11 @@ public class GLState implements AutoCloseable
 		LWJGL.glGetIntegerv(GL11.GL_VIEWPORT, this.view);
 		this.cull = LWJGL.glIsEnabled(GL11.GL_CULL_FACE);
 		this.cullMode = LWJGL.glGetInteger(GL11.GL_CULL_FACE_MODE);
-		this.polyMode = LWJGL.glGetInteger(GL11.GL_POLYGON_MODE);
+		// GL_POLYGON_MODE は表と裏の 2 つの値を返す。glGetInteger(pname) は 1 つ分（4 バイト）の受け皿しか用意しないので、
+		// はみ出した 4 バイトがネイティブのメモリを壊し、JVM が C2 や GC の中で落ちていた（kabu.20 で 2 つ分の配列で受ける）
+		int[] polygonModes = new int[2];
+		LWJGL.glGetIntegerv(GL11.GL_POLYGON_MODE, polygonModes);
+		this.polyMode = polygonModes[0];
 	}
 	
 	@Override 
